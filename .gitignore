@@ -1,0 +1,6 @@
+sign_mnist_train.csv
+sign_mnist_test.csv
+__pycache__/
+*.pyc
+.venv/
+.DS_Store

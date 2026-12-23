@@ -40,18 +40,7 @@ Proyek ini menggunakan dataset **Sign Language MNIST** (`27.455` citra latih dan
 
 ---
 
-## Pembaruan UI/UX (Versi Terbaru)
 
-- **Tema Terang Kustom (`.streamlit/config.toml`):** Palet *slate* & *teal* (`#0F766E`), sudut membulat (`baseRadius = "large"`), garis batas halus (`#E2E8F0`), serta `toolbarMode = "minimal"` agar menyatu dengan gambar *Confusion Matrix* berlatar putih.
-- **Tata Letak & Navigasi Modern (`app.py`):**
-  - *Hero Banner* bergradien dengan *pill tags* metadata proyek.
-  - Pemilihan model di Sidebar menggunakan `st.pills` (*multi-select*).
-  - **Tab 1 — Lab Uji & Simulasi Gangguan:** Kontrol ringkas memakai `st.segmented_control` + `st.popover("Atur intensitas")`, *grid* visualisasi `2×2` (Asli, Kondisi Uji, Peta HOG, Peta LBP), kartu prediksi fokus, tabel komparasi S1–S4 dengan pewarnaan status (`✓ Benar` / `✗ Salah`), serta grafik batang *Top-3 Decision Margin*.
-  - **Tab 2 — Evaluasi & Ketahanan (S1–S4):** 4 kartu KPI, grafik interaktif Plotly (*Macro F1* & *Trade-off* ukuran file vs performa), tabel penurunan ΔF1 dengan *heatmap* `background_gradient`, serta inspeksi *Confusion Matrix* dan laporan per huruf dengan `ProgressColumn`.
-  - **Tab 3 — Metodologi & Reproduksibilitas:** Alur eksperimen 4 kartu sejajar, tautan langsung ke Code Ocean (DOI) dan GitHub, batasan domain, serta tabel ringkasan artefak model.
-  - Seluruh komponen telah diperbarui ke `width="stretch"` dan mendukung tampilan responsif (*mobile-friendly*).
-
----
 
 ## Struktur Repositori
 

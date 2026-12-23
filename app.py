@@ -130,7 +130,7 @@ def inject_custom_css() -> None:
         """
         <style>
         .block-container {
-            padding-top: 1.5rem;
+            padding-top: 3.5rem;
             padding-bottom: 2.5rem;
             max-width: 1280px;
         }
@@ -172,6 +172,7 @@ def inject_custom_css() -> None:
         }
         .pred-card {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 1rem;
@@ -276,9 +277,10 @@ def inject_custom_css() -> None:
             color: #475569;
             line-height: 1.45;
             margin: 0;
+            min-height: 5.6rem;
         }
         .side-kv {
-            background: #FFFFFF;
+            background: #F8FAFC;
             border: 1px solid #E2E8F0;
             border-radius: 10px;
             padding: 0.75rem 0.9rem;
@@ -300,6 +302,27 @@ def inject_custom_css() -> None:
             color: #64748B;
             margin: 0 0 0.75rem 0;
         }
+        .empty-state {
+            text-align: center;
+            padding: 2.4rem 1.2rem;
+            border: 1.5px dashed #CBD5E1;
+            border-radius: 12px;
+            background: #FFFFFF;
+            color: #475569;
+        }
+        .empty-state b {
+            display: block;
+            font-size: 1rem;
+            color: #0F172A;
+            margin-bottom: 0.25rem;
+        }
+        footer { visibility: hidden; }
+        @media (max-width: 640px) {
+            .block-container { padding-left: 1rem; padding-right: 1rem; }
+            .hero-card { padding: 1.05rem 1.1rem; }
+            .hero-title { font-size: 1.3rem; }
+            .step-body { min-height: 0; }
+        }
         </style>
         """,
         unsafe_allow_html=True,
@@ -309,6 +332,27 @@ def inject_custom_css() -> None:
 # =============================================================================
 # 3. UTILITAS PEMUATAN ARTEFAK (CACHE)
 # =============================================================================
+def style_fig(fig):
+    fig.update_layout(
+        font=dict(size=12, color="#334155"),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        hoverlabel=dict(bgcolor="#FFFFFF", font_size=12, bordercolor="#CBD5E1"),
+    )
+    fig.update_xaxes(gridcolor="#E2E8F0", linecolor="#CBD5E1", zeroline=False)
+    fig.update_yaxes(gridcolor="#E2E8F0", linecolor="#CBD5E1", zeroline=False)
+    return fig
+
+
+def status_style(val: str) -> str:
+    text = str(val)
+    if text.startswith("✓"):
+        return "color: #166534; font-weight: 600;"
+    if text.startswith("✗"):
+        return "color: #991B1B; font-weight: 600;"
+    return "color: #64748B;"
+
+
 def find_file(filename: str, preferred_dirs: list[Path]) -> Path | None:
     for d in preferred_dirs:
         p = d / filename
@@ -480,7 +524,7 @@ def run_multi_model_inference(
         margin_gap = float(scores[order[0]] - scores[order[1]])
 
         is_correct = (pred_cls == true_label) if true_label is not None else None
-        status = "—" if is_correct is None else ("Benar" if is_correct else "Salah")
+        status = "—" if is_correct is None else ("✓ Benar" if is_correct else "✗ Salah")
 
         rows.append(
             {
@@ -558,8 +602,7 @@ with st.sidebar:
         format_func=lambda s: MODEL_SPECS[s]["short"],
         label_visibility="collapsed",
     )
-    if not selected_sids:
-        selected_sids = []
+    selected_sids = selected_sids or []
 
     st.divider()
     st.markdown("**Ringkasan Sistem**")
@@ -796,7 +839,7 @@ with tab1:
                     st.markdown('<p class="section-title">Komparasi Prediksi S1–S4</p>', unsafe_allow_html=True)
                     display_cols = ["Skenario", "Prediksi", "Status", "Margin Top-1", "Gap 1–2", "Waktu CPU (ms)"]
                     st.dataframe(
-                        res_df[display_cols],
+                        res_df[display_cols].style.map(status_style, subset=["Status"]),
                         width="stretch",
                         hide_index=True,
                         column_config={
@@ -844,7 +887,14 @@ with tab1:
                         plot_bgcolor="rgba(0,0,0,0)",
                         showlegend=False,
                     )
-                    st.plotly_chart(fig_bar, width="stretch", config={"displayModeBar": False})
+                    st.plotly_chart(style_fig(fig_bar), width="stretch", config={"displayModeBar": False})
+        elif input_mode == "Unggah Gambar" and uploaded is None:
+            st.markdown(
+                '<div class="empty-state"><b>Belum ada citra</b>'
+                "Unggah PNG/JPG tangan pada panel di atas untuk melihat peta fitur dan prediksi S1–S4."
+                "</div>",
+                unsafe_allow_html=True,
+            )
 
 # =============================================================================
 # TAB 2: DASHBOARD EVALUASI & KETAHANAN
@@ -902,7 +952,7 @@ with tab2:
                 paper_bgcolor="rgba(0,0,0,0)",
                 plot_bgcolor="rgba(0,0,0,0)",
             )
-            st.plotly_chart(fig_line, width="stretch", config={"displayModeBar": False})
+            st.plotly_chart(style_fig(fig_line), width="stretch", config={"displayModeBar": False})
 
     with ch2:
         with st.container(border=True):
@@ -934,7 +984,7 @@ with tab2:
                 plot_bgcolor="rgba(0,0,0,0)",
                 showlegend=False,
             )
-            st.plotly_chart(fig_scatter, width="stretch", config={"displayModeBar": False})
+            st.plotly_chart(style_fig(fig_scatter), width="stretch", config={"displayModeBar": False})
 
     with st.container(border=True):
         st.markdown('<p class="section-title">Penurunan Macro F1 terhadap Kondisi Normal (ΔF1)</p>', unsafe_allow_html=True)
@@ -943,8 +993,10 @@ with tab2:
         delta_df = pd.DataFrame({"Model": pivot_f1.index, "Normal (%)": pivot_f1["normal"].values})
         for c in ("blur", "redup", "terang", "noise"):
             delta_df[f"Δ {CONDITION_SHORT[c]}"] = (pivot_f1["normal"] - pivot_f1[c]).values
+        delta_cols = [c for c in delta_df.columns if c.startswith("Δ")]
+        delta_max = max(float(delta_df[delta_cols].max().max()), 1.0)
         st.dataframe(
-            delta_df,
+            delta_df.style.background_gradient(cmap="Reds", subset=delta_cols, vmin=0, vmax=delta_max),
             width="stretch",
             hide_index=True,
             column_config={

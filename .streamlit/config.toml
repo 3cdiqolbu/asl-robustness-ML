@@ -5,6 +5,12 @@ backgroundColor = "#F6F8FA"
 secondaryBackgroundColor = "#FFFFFF"
 textColor = "#0F172A"
 font = "sans serif"
+baseRadius = "large"
+borderColor = "#E2E8F0"
+
 [theme.sidebar]
 backgroundColor = "#FFFFFF"
 secondaryBackgroundColor = "#F1F5F9"
+
+[client]
+toolbarMode = "minimal"
